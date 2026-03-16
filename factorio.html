@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网页工厂 5.0 - 完整科技树</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1a1a25 0%, #252535 50%, #1f1f2a 100%);
+            min-height: 100vh;
+            color: #d0d0d0;
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        .header {
+            background: rgba(35, 35, 45, 0.95);
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(80, 80, 100, 0.3);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .header h1 {
+            color: #5a8a6a;
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+        }
+        .header-stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            color: #a0a0a0;
+        }
+        .tab-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            background: rgba(35, 35, 45, 0.8);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(80, 80, 100, 0.2);
+        }
+        .tab-btn {
+            padding: 10px 16px;
+            background: rgba(60, 60, 70, 0.6);
+            border: 1px solid rgba(100, 100, 110, 0.3);
+            border-radius: 8px;
+            color: #b0b0b0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .tab-btn:hover {
+            background: rgba(80, 90, 100, 0.7);
+            transform: translateY(-2px);
+        }
+        .tab-btn.active {
+            background: rgba(90, 130, 100, 0.8);
+            color: #fff;
+            border-color: rgba(120, 160, 130, 0.5);
+        }
+        .tab-btn.locked {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .page-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .page-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .panel {
+            background: rgba(40, 40, 50, 0.9);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(80, 80, 100, 0.2);
+        }
+        .panel h3 {
+            color: #7a9a8a;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            border-bottom: 1px solid rgba(100, 100, 110, 0.3);
+            padding-bottom: 8px;
+        }
+        .manual-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .btn-action {
+            padding: 12px 20px;
+            background: rgba(70, 90, 80, 0.7);
+            border: 1px solid rgba(100, 130, 110, 0.4);
+            border-radius: 8px;
+            color: #d0e0d0;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+        .btn-action:hover {
+            background: rgba(90, 120, 100, 0.8);
+            transform: translateY(-2px);
+        }
+        .btn-action:active {
+            transform: scale(0.98);
+        }
+        .machine-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+        }
+        .machine-card {
+            background: rgba(45, 45, 55, 0.8);
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid rgba(80, 80, 100, 0.25);
+            transition: all 0.3s;
+        }
+        .machine-card:hover {
+            border-color: rgba(100, 130, 110, 0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .machine-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .machine-header b {
+            color: #a0b0a0;
+        }
+        .count {
+            background: rgba(80, 100, 90, 0.5);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            color: #c0d0c0;
+        }
+        .recipe-info {
+            font-size: 0.8rem;
+            color: #9090a0;
+            margin-bottom: 8px;
+        }
+        .logistics-info {
+            font-size: 0.75rem;
+            color: #808090;
+            margin-bottom: 8px;
+        }
+        .cost {
+            font-size: 0.8rem;
+            color: #a08060;
+            margin-bottom: 10px;
+        }
+        .machine-controls {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-build {
+            flex: 1;
+            padding: 8px 12px;
+            background: rgba(80, 100, 120, 0.7);
+            border: 1px solid rgba(100, 130, 160, 0.4);
+            border-radius: 6px;
+            color: #d0e0f0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-build:hover {
+            background: rgba(100, 130, 160, 0.8);
+        }
+        .btn-control {
+            padding: 8px 12px;
+            background: rgba(100, 80, 80, 0.6);
+            border: 1px solid rgba(150, 100, 100, 0.4);
+            border-radius: 6px;
+            color: #f0d0d0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-control.running {
+            background: rgba(80, 120, 80, 0.6);
+            border-color: rgba(100, 150, 100, 0.4);
+            color: #d0f0d0;
+        }
+        progress {
+            width: 100%;
+            height: 6px;
+            margin-top: 8px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        progress::-webkit-progress-bar {
+            background: rgba(50, 50, 60, 0.8);
+        }
+        progress::-webkit-progress-value {
+            background: linear-gradient(90deg, #5a8a6a, #7aaa8a);
+        }
+        .res-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 8px;
+        }
+        .res-item {
+            background: rgba(45, 45, 55, 0.7);
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid;
+        }
+        .res-value {
+            font-weight: bold;
+        }
+        .res-value.changed {
+            animation: highlight 0.5s ease;
+        }
+        @keyframes highlight {
+            0%, 100% { color: inherit; }
+            50% { color: #5a8a6a; text-shadow: 0 0 10px rgba(90, 138, 106, 0.5); }
+        }
+        .battery-container {
+            background: rgba(40, 40, 50, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .battery {
+            height: 30px;
+            background: rgba(50, 50, 60, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        .battery-fill {
+            height: 100%;
+            transition: all 0.3s;
+            border-radius: 15px;
+        }
+        .battery-fill.high { background: linear-gradient(90deg, #5a8a6a, #7aaa8a); }
+        .battery-fill.medium { background: linear-gradient(90deg, #b8a050, #d4c060); }
+        .battery-fill.low { background: linear-gradient(90deg, #a05050, #c07070); }
+        .log-container {
+            background: rgba(30, 30, 40, 0.95);
+            border-radius: 10px;
+            padding: 12px;
+            height: 150px;
+            overflow-y: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            border: 1px solid rgba(80, 80, 100, 0.3);
+        }
+        .log-container div {
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(60, 60, 70, 0.3);
+            color: #a0a0b0;
+        }
+        .log-container div.warning { color: #d4a050; }
+        .log-container div.danger { color: #c06060; }
+        .log-container div.success { color: #60a070; }
+        
+        /* Toast 提示框样式 */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .toast {
+            background: rgba(45, 45, 55, 0.95);
+            border: 1px solid rgba(100, 100, 110, 0.3);
+            border-radius: 10px;
+            padding: 12px 16px;
+            min-width: 200px;
+            max-width: 300px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            animation: toastSlideIn 0.3s ease, toastFadeOut 0.3s ease 2.7s;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toast.normal { border-left: 4px solid #5a8a6a; }
+        .toast.warning { border-left: 4px solid #d4a050; }
+        .toast.danger { border-left: 4px solid #c06060; }
+        .toast.success { border-left: 4px solid #60a070; }
+        .toast-icon { font-size: 1.2rem; }
+        .toast-message { color: #d0d0d0; font-size: 0.9rem; }
+        @keyframes toastSlideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes toastFadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        .tech-tree {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: rgba(40, 40, 50, 0.8);
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+        .tech-stage {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 100px;
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+        .tech-stage.completed { opacity: 1; background: rgba(90, 138, 106, 0.3); }
+        .tech-stage.current { opacity: 1; background: rgba(100, 130, 160, 0.3); }
+        .tech-stage.locked { background: rgba(60, 60, 70, 0.5); }
+        .tech-stage-icon {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        .tech-stage-name {
+            font-size: 0.85rem;
+            color: #b0b0c0;
+        }
+        .tech-stage-progress {
+            height: 4px;
+            background: rgba(50, 50, 60, 0.8);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .tech-stage-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #5a8a6a, #7aaa8a);
+            transition: width 0.3s;
+        }
+        .tech-branches {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .tech-branch {
+            background: rgba(45, 45, 55, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(80, 80, 100, 0.3);
+            transition: all 0.3s;
+        }
+        .tech-branch:hover {
+            border-color: rgba(100, 130, 110, 0.4);
+        }
+        .tech-branch.selected {
+            border-color: rgba(90, 138, 106, 0.8);
+            background: rgba(90, 138, 106, 0.2);
+        }
+        .tech-branch h4 {
+            color: #a0b0a0;
+            margin-bottom: 8px;
+        }
+        .tech-branch p {
+            font-size: 0.8rem;
+            color: #9090a0;
+            margin-bottom: 10px;
+        }
+        .tech-branch button {
+            padding: 8px 16px;
+            background: rgba(80, 100, 90, 0.7);
+            border: 1px solid rgba(100, 130, 110, 0.4);
+            border-radius: 6px;
+            color: #d0e0d0;
+            cursor: pointer;
+        }
+        .tech-branch button:hover {
+            background: rgba(100, 130, 110, 0.8);
+        }
+        .achievement-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 10px;
+        }
+        .achievement-item {
+            background: rgba(45, 45, 55, 0.7);
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            opacity: 0.5;
+            border: 1px solid rgba(80, 80, 100, 0.2);
+        }
+        .achievement-item.unlocked {
+            opacity: 1;
+            border-color: rgba(90, 138, 106, 0.5);
+            background: rgba(90, 138, 106, 0.15);
+        }
+        .achievement-icon {
+            font-size: 1.5rem;
+        }
+        .achievement-info h4 {
+            color: #a0b0a0;
+            font-size: 0.9rem;
+        }
+        .achievement-info p {
+            font-size: 0.75rem;
+            color: #808090;
+        }
+        .wonder-panel {
+            background: rgba(50, 40, 60, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(120, 100, 140, 0.3);
+        }
+        .wonder-title {
+            font-size: 1.3rem;
+            color: #c0a0d0;
+            margin-bottom: 15px;
+        }
+        .wonder-reqs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .wonder-req-item {
+            background: rgba(60, 50, 70, 0.7);
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        .wonder-progress {
+            height: 25px;
+            background: rgba(50, 50, 60, 0.8);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        .wonder-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #8a6a9a, #aa8aba);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 0.85rem;
+        }
+        .btn-wonder {
+            padding: 12px 30px;
+            background: rgba(140, 100, 160, 0.7);
+            border: 1px solid rgba(170, 130, 190, 0.4);
+            border-radius: 8px;
+            color: #f0e0f0;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .btn-wonder:hover {
+            background: rgba(160, 120, 180, 0.8);
+        }
+        .resource-popup {
+            position: fixed;
+            animation: popupFloat 1s ease-out forwards;
+            pointer-events: none;
+            z-index: 9999;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        @keyframes popupFloat {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-50px); }
+        }
+        .rotate-icon { animation: rotate 2s linear infinite; }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .res-category {
+            margin-bottom: 15px;
+        }
+        .res-category-title {
+            font-size: 0.9rem;
+            color: #9090a0;
+            margin-bottom: 8px;
+            padding-left: 8px;
+            border-left: 3px solid;
+        }
+        .res-category-title.red-era { border-color: #8a5a5a; color: #b08080; }
+        .res-category-title.green-era { border-color: #5a8a5a; color: #80b080; }
+        .res-category-title.black-era { border-color: #6a6a6a; color: #909090; }
+        .res-category-title.blue-era { border-color: #5a6a9a; color: #8090c0; }
+        .res-category-title.pink-era { border-color: #9a6a8a; color: #c090b0; }
+        .res-category-title.logistics { border-color: #8a8a5a; color: #b0b080; }
+        .res-category-title.liquid { border-color: #3498db; color: #74b9ff; }
+        .res-category-title.gas { border-color: #00b894; color: #55efc4; }
+        .res-value-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .res-progress-bar {
+            width: 40px;
+            height: 4px;
+            background: rgba(50, 50, 60, 0.8);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .res-progress-fill {
+            height: 100%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏭 网页工厂 5.0 - 完整科技树</h1>
+            <div class="header-stats">
+                <span id="current-era">🔴 红瓶时代</span>
+                <span id="tech-branch-tag">未选择科技分支</span>
+                <span id="eff-tag">100%</span>
+            </div>
+        </div>
+
+        <div class="tab-nav">
+            <button id="btn-red-tab" class="tab-btn active" onclick="switchPage('red', this)">🔴 基础工业</button>
+            <button id="btn-green-tab" class="tab-btn locked" onclick="switchPage('green', this)">🔒 绿瓶</button>
+            <button id="btn-black-tab" class="tab-btn locked" onclick="switchPage('black', this)">🔒 黑瓶</button>
+            <button id="btn-blue-tab" class="tab-btn locked" onclick="switchPage('blue', this)">🔒 蓝瓶</button>
+            <button id="btn-pink-tab" class="tab-btn locked" onclick="switchPage('pink', this)">🔒 粉瓶</button>
+            <button id="btn-power-tab" class="tab-btn" onclick="switchPage('power', this)">⚡ 电力</button>
+            <button id="btn-tech-tab" class="tab-btn" onclick="switchPage('tech', this)">� 科技</button>
+            <button class="tab-btn" onclick="resetGame()" style="background:rgba(180,80,80,0.6);margin-left:auto;">� 初始化</button>
+        </div>
+
+        <!-- 红瓶时代页面 -->
+        <div id="page-red" class="page-content active">
+            <div class="panel">
+                <h3>⛏️ 手动操作</h3>
+                <div class="manual-actions">
+                    <button class="btn-action" onclick="manualMine()">⛏️ 挖掘</button>
+                    <button class="btn-action" onclick="manualCraft('铁板', {'铁矿':2})">🔨 铁板</button>
+                    <button class="btn-action" onclick="manualCraft('铜板', {'铜矿':2})">🔶 铜板</button>
+                    <button class="btn-action" onclick="manualCraft('铁齿轮', {'铁板':2})">⚙️ 齿轮</button>
+                    <button class="btn-action" onclick="manualCraft('铜线', {'铜板':1})">🧵 铜线</button>
+                    <button class="btn-action" onclick="manualCraft('基础电路板', {'铁板':1,'铜线':3})">📟 电路板</button>
+                </div>
+            </div>
+            <div class="panel">
+                <h3>🏭 红瓶时代建筑</h3>
+                <div class="machine-grid" id="red-machines"></div>
+            </div>
+        </div>
+
+        <!-- 绿瓶时代页面 -->
+        <div id="page-green" class="page-content">
+            <div class="panel">
+                <h3>🏭 绿瓶时代建筑</h3>
+                <div class="machine-grid" id="green-machines"></div>
+            </div>
+        </div>
+
+        <!-- 黑瓶时代页面 -->
+        <div id="page-black" class="page-content">
+            <div class="panel">
+                <h3>🏭 黑瓶时代建筑</h3>
+                <div class="machine-grid" id="black-machines"></div>
+            </div>
+        </div>
+
+        <!-- 蓝瓶时代页面 -->
+        <div id="page-blue" class="page-content">
+            <div class="panel">
+                <h3>🏭 蓝瓶时代建筑</h3>
+                <div class="machine-grid" id="blue-machines"></div>
+            </div>
+        </div>
+
+        <!-- 粉瓶时代页面 -->
+        <div id="page-pink" class="page-content">
+            <div class="panel">
+                <h3>🏭 粉瓶时代建筑</h3>
+                <div class="machine-grid" id="pink-machines"></div>
+            </div>
+        </div>
+
+        <!-- 电力页面 -->
+        <div id="page-power" class="page-content">
+            <div class="battery-container">
+                <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+                    <span>⚡ 电力状态</span>
+                    <span id="power-summary">0/0</span>
+                </div>
+                <div class="battery">
+                    <div class="battery-fill high" id="battery-fill" style="width:0%"></div>
+                </div>
+            </div>
+            <div class="panel">
+                <h3>⚡ 发电设施</h3>
+                <div class="machine-grid" id="power-machines"></div>
+            </div>
+        </div>
+
+        <!-- 科技页面 -->
+        <div id="page-tech" class="page-content">
+            <div class="tech-tree">
+                <div class="tech-stage completed" id="stage-red">
+                    <div class="tech-stage-icon">🔴</div>
+                    <div class="tech-stage-name">红瓶时代</div>
+                </div>
+                <div class="tech-stage locked" id="stage-green">
+                    <div class="tech-stage-icon">🟢</div>
+                    <div class="tech-stage-name">绿瓶时代</div>
+                    <div class="tech-stage-progress"><div class="tech-stage-progress-bar" style="width:0%"></div></div>
+                </div>
+                <div class="tech-stage locked" id="stage-black">
+                    <div class="tech-stage-icon">⚫</div>
+                    <div class="tech-stage-name">黑瓶时代</div>
+                    <div class="tech-stage-progress"><div class="tech-stage-progress-bar" style="width:0%"></div></div>
+                </div>
+                <div class="tech-stage locked" id="stage-blue">
+                    <div class="tech-stage-icon">🔵</div>
+                    <div class="tech-stage-name">蓝瓶时代</div>
+                    <div class="tech-stage-progress"><div class="tech-stage-progress-bar" style="width:0%"></div></div>
+                </div>
+                <div class="tech-stage locked" id="stage-pink">
+                    <div class="tech-stage-icon">🌸</div>
+                    <div class="tech-stage-name">粉瓶时代</div>
+                    <div class="tech-stage-progress"><div class="tech-stage-progress-bar" style="width:0%"></div></div>
+                </div>
+            </div>
+            <div class="panel">
+                <h3>🔬 科技分支</h3>
+                <div class="tech-branches">
+                    <div class="tech-branch" id="tech-heavy">
+                        <h4>🏭 重工业</h4>
+                        <p>采矿速度+30%<br>冶炼速度+20%<br>电力消耗-10%</p>
+                        <button id="btn-tech-heavy" onclick="selectTechBranch('heavy')">选择</button>
+                    </div>
+                    <div class="tech-branch" id="tech-energy">
+                        <h4>⚡ 能源工程</h4>
+                        <p>发电效率+25%<br>电力消耗-15%<br>污染-20%</p>
+                        <button id="btn-tech-energy" onclick="selectTechBranch('energy')">选择</button>
+                    </div>
+                    <div class="tech-branch" id="tech-chemical">
+                        <h4>🧪 化学工艺</h4>
+                        <p>材料消耗-15%<br>产量+10%<br>解锁高级配方</p>
+                        <button id="btn-tech-chemical" onclick="selectTechBranch('chemical')">选择</button>
+                    </div>
+                    <div class="tech-branch" id="tech-logistics">
+                        <h4>🚛 物流优化</h4>
+                        <p>传送带容量+50%<br>机械臂速度+40%<br>物流成本-20%</p>
+                        <button id="btn-tech-logistics" onclick="selectTechBranch('logistics')">选择</button>
+                    </div>
+                </div>
+            </div>
+            <div class="panel">
+                <h3>🏆 成就</h3>
+                <div class="achievement-list" id="achievement-list"></div>
+            </div>
+            <div class="wonder-panel" id="wonder-panel" style="display:none;">
+                <div class="wonder-title">🌟 终极奇迹：空间折叠发生器</div>
+                <div class="wonder-reqs" id="wonder-reqs"></div>
+                <div class="wonder-progress">
+                    <div class="wonder-progress-bar" id="wonder-progress" style="width:0%">0%</div>
+                </div>
+                <button class="btn-wonder" onclick="buildWonder()">建造奇迹</button>
+            </div>
+        </div>
+
+        <!-- 资源面板 -->
+        <div class="panel">
+            <h3>📦 资源库存</h3>
+            <div id="resource-list"></div>
+        </div>
+
+        <!-- 日志 -->
+        <div class="panel">
+            <h3>📜 游戏日志</h3>
+            <div class="log-container" id="game-log"></div>
+        </div>
+    </div>
+
+<script>
+// 完整科技树配置 - 5个时代
+const CONFIG = {
+    techEras: {
+        red: { name: "红瓶科技", color: "#5a3a3a", icon: "🔴", target: 100, unlocked: true },
+        green: { name: "绿瓶科技", color: "#3a4a3a", icon: "🟢", target: 100, unlocked: false },
+        black: { name: "黑瓶科技", color: "#2a2a2a", icon: "⚫", target: 100, unlocked: false },
+        blue: { name: "蓝瓶科技", color: "#3a3a4a", icon: "🔵", target: 100, unlocked: false },
+        pink: { name: "粉瓶科技", color: "#4a3a4a", icon: "🌸", target: 100, unlocked: false }
+    },
+
+    resourceStyles: {
+        // === 基础资源（固定位置显示） ===
+        '铁矿': { icon: '🪨', color: '#8B4513', bgColor: 'rgba(139, 69, 19, 0.15)', category: 'basic', order: 1 },
+        '铜矿': { icon: '🪨', color: '#B87333', bgColor: 'rgba(184, 115, 51, 0.15)', category: 'basic', order: 2 },
+        '煤矿': { icon: '⚫', color: '#2d3436', bgColor: 'rgba(45, 52, 54, 0.15)', category: 'basic', order: 3 },
+        '石矿': { icon: '🪨', color: '#7f8c8d', bgColor: 'rgba(127, 140, 141, 0.15)', category: 'basic', order: 4 },
+        '石英矿': { icon: '💎', color: '#74b9ff', bgColor: 'rgba(116, 185, 255, 0.15)', category: 'basic', order: 5 },
+        '木材': { icon: '🌲', color: '#8B4513', bgColor: 'rgba(139, 69, 19, 0.15)', category: 'basic', order: 6 },
+        '铁板': { icon: '⬜', color: '#636e72', bgColor: 'rgba(99, 110, 114, 0.15)', category: 'basic', order: 7 },
+        '铜板': { icon: '🟧', color: '#e17055', bgColor: 'rgba(225, 112, 85, 0.15)', category: 'basic', order: 8 },
+        '玻璃': { icon: '🍷', color: '#74b9ff', bgColor: 'rgba(116, 185, 255, 0.15)', category: 'basic', order: 9 },
+        '木板': { icon: '�', color: '#d35400', bgColor: 'rgba(211, 84, 0, 0.15)', category: 'basic', order: 10 },
+        '铁齿轮': { icon: '⚙️', color: '#636e72', bgColor: 'rgba(99, 110, 114, 0.15)', category: 'basic', order: 11 },
+        '铜线': { icon: '🧶', color: '#e17055', bgColor: 'rgba(225, 112, 85, 0.15)', category: 'basic', order: 12 },
+        '基础电路板': { icon: '📀', color: '#00b894', bgColor: 'rgba(0, 184, 148, 0.15)', category: 'basic', order: 13 },
+        '铁管': { icon: '🔩', color: '#636e72', bgColor: 'rgba(99, 110, 114, 0.15)', category: 'basic', order: 14 },
+        '红瓶': { icon: '🧪', color: '#e74c3c', bgColor: 'rgba(231, 76, 60, 0.2)', category: 'basic', order: 15 },
+        
+        // === 绿瓶时代资源 ===
+        '锡矿': { icon: '🪨', color: '#C0C0C0', bgColor: 'rgba(192, 192, 192, 0.2)', category: 'green' },
+        '方铅矿': { icon: '🪨', color: '#4a4a4a', bgColor: 'rgba(74, 74, 74, 0.15)', category: 'green' },
+        '锡板': { icon: '⬜', color: '#b2bec3', bgColor: 'rgba(178, 190, 195, 0.2)', category: 'green' },
+        '铅板': { icon: '⬜', color: '#636e72', bgColor: 'rgba(99, 110, 114, 0.15)', category: 'green' },
+        '焊接板': { icon: '🔲', color: '#b2bec3', bgColor: 'rgba(178, 190, 195, 0.2)', category: 'green' },
+        '树脂': { icon: '🍯', color: '#f39c12', bgColor: 'rgba(243, 156, 18, 0.15)', category: 'green' },
+        '焊接剂': { icon: '🧴', color: '#9b59b6', bgColor: 'rgba(155, 89, 182, 0.15)', category: 'green' },
+        '碳': { icon: '⚫', color: '#2d3436', bgColor: 'rgba(45, 52, 54, 0.15)', category: 'green' },
+        '镀锡铜线': { icon: '🧶', color: '#C0C0C0', bgColor: 'rgba(192, 192, 192, 0.2)', category: 'green' },
+        '基本电子元器件': { icon: '�', color: '#3498db', bgColor: 'rgba(52, 152, 219, 0.15)', category: 'green' },
+        '电路板(绿)': { icon: '�', color: '#00b894', bgColor: 'rgba(0, 184, 148, 0.2)', category: 'green' },
+        '电力机械臂': { icon: '🦾', color: '#e74c3c', bgColor: 'rgba(231, 76, 60, 0.15)', category: 'green' },
+        '基础传送带': { icon: '➡️', color: '#f39c12', bgColor: 'rgba(243, 156, 18, 0.15)', category: 'green' },
+        '高级传送带': { icon: '➡️', color: '#e74c3c', bgColor: 'rgba(231, 76, 60, 0.15)', category: 'green' },
+        '绿瓶': { icon: '🧪', color: '#00b894', bgColor: 'rgba(0, 184, 148, 0.2)', category: 'green' },
+        
+        // === 黑瓶时代资源 ===
+        '钢材': { icon: '⬛', color: '#2d3436', bgColor: 'rgba(45, 52, 54, 0.2)', category: 'black' },
+        '石砖': { icon: '🧱', color: '#7f8c8d', bgColor: 'rgba(127, 140, 141, 0.2)', category: 'black' },
+        '标准弹匣': { icon: '📦', color: '#636e72', bgColor: 'rgba(99, 110, 114, 0.15)', category: 'black' },
+        '穿甲弹匣': { icon: '�', color: '#e74c3c', bgColor: 'rgba(231, 76, 60, 0.2)', category: 'black' },
+        '标准手雷': { icon: '�', color: '#ff6b6b', bgColor: 'rgba(255, 107, 107, 0.2)', category: 'black' },
+        '墙壁': { icon: '🏰', color: '#636e72', bgColor: 'rgba(99, 110, 114, 0.15)', category: 'black' },
+        '黑瓶': { icon: '�', color: '#2d3436', bgColor: 'rgba(45, 52, 54, 0.2)', category: 'black' },
+        
+        // === 蓝瓶时代资源 ===
+        '盐': { icon: '🧂', color: '#dfe6e9', bgColor: 'rgba(223, 230, 233, 0.2)', category: 'blue' },
+        '石油': { icon: '�️', color: '#2d3436', bgColor: 'rgba(45, 52, 54, 0.2)', category: 'blue' },
+        '铝土矿': { icon: '🪨', color: '#A0522D', bgColor: 'rgba(160, 82, 45, 0.15)', category: 'blue' },
+        '锌矿': { icon: '�', color: '#B0C4DE', bgColor: 'rgba(176, 196, 222, 0.2)', category: 'blue' },
+        '塑料': { icon: '📎', color: '#e84393', bgColor: 'rgba(232, 67, 147, 0.15)', category: 'blue' },
+        '硫磺': { icon: '�', color: '#f1c40f', bgColor: 'rgba(241, 196, 15, 0.2)', category: 'blue' },
+        '氢氧化钠': { icon: '🧪', color: '#fff', bgColor: 'rgba(255, 255, 255, 0.2)', category: 'blue' },
+        '晶圆片': { icon: '💿', color: '#74b9ff', bgColor: 'rgba(116, 185, 255, 0.2)', category: 'blue' },
+        '硅晶片': { icon: '�', color: '#00d4aa', bgColor: 'rgba(0, 212, 170, 0.15)', category: 'blue' },
+        '晶体管': { icon: '🔌', color: '#3498db', bgColor: 'rgba(52, 152, 219, 0.15)', category: 'blue' },
+        '集成电路': { icon: '�️', color: '#0984e3', bgColor: 'rgba(9, 132, 227, 0.2)', category: 'blue' },
+        '内燃机': { icon: '⚙️', color: '#636e72', bgColor: 'rgba(99, 110, 114, 0.2)', category: 'blue' },
+        '蓝瓶': { icon: '🧪', color: '#0984e3', bgColor: 'rgba(9, 132, 227, 0.2)', category: 'blue' },
+        
+        // === 粉瓶时代资源 ===
+        '铀矿': { icon: '☢️', color: '#00ff00', bgColor: 'rgba(0, 255, 0, 0.15)', category: 'pink' },
+        '钴矿': { icon: '💎', color: '#0047AB', bgColor: 'rgba(0, 71, 171, 0.2)', category: 'pink' },
+        '电池': { icon: '�', color: '#00b894', bgColor: 'rgba(0, 184, 148, 0.2)', category: 'pink' },
+        '电动机': { icon: '⚡', color: '#fdcb6e', bgColor: 'rgba(253, 203, 110, 0.2)', category: 'pink' },
+        '锌板': { icon: '⬜', color: '#B0C4DE', bgColor: 'rgba(176, 196, 222, 0.2)', category: 'pink' },
+        '铝板': { icon: '⬜', color: '#C0C0C0', bgColor: 'rgba(192, 192, 192, 0.2)', category: 'pink' },
+        '黄铜板': { icon: '🟨', color: '#DAA520', bgColor: 'rgba(218, 165, 32, 0.2)', category: 'pink' },
+        '钴钢板': { icon: '🔷', color: '#0047AB', bgColor: 'rgba(0, 71, 171, 0.2)', category: 'pink' },
+        '极速传送带': { icon: '➡️', color: '#e84393', bgColor: 'rgba(232, 67, 147, 0.2)', category: 'pink' },
+        '流光电力机械臂': { icon: '🦾', color: '#a29bfe', bgColor: 'rgba(162, 155, 254, 0.2)', category: 'pink' },
+        '机器人构架': { icon: '🤖', color: '#636e72', bgColor: 'rgba(99, 110, 114, 0.2)', category: 'pink' },
+        '标准混凝土': { icon: '🏗️', color: '#7f8c8d', bgColor: 'rgba(127, 140, 141, 0.2)', category: 'pink' },
+        '铀燃料棒': { icon: '☢️', color: '#00ff00', bgColor: 'rgba(0, 255, 0, 0.2)', category: 'pink' },
+        '粉瓶': { icon: '🧪', color: '#fd79a8', bgColor: 'rgba(253, 121, 168, 0.2)', category: 'pink' },
+        
+        // === 物流设备 ===
+
+        '修理机器人': { icon: '🔧', color: '#3498db', bgColor: 'rgba(52, 152, 219, 0.15)', category: 'logistics' },
+        '基础机械臂': { icon: '🦾', color: '#636e72', bgColor: 'rgba(99, 110, 114, 0.15)', category: 'logistics' },
+        '快速机械臂': { icon: '🦾', color: '#f39c12', bgColor: 'rgba(243, 156, 18, 0.15)', category: 'logistics' },
+        // === 液体资源 ===
+        '水': { icon: '💧', color: '#3498db', bgColor: 'rgba(52, 152, 219, 0.15)', category: 'liquid' },
+        '纯净水': { icon: '💧', color: '#74b9ff', bgColor: 'rgba(116, 185, 255, 0.2)', category: 'liquid' },
+        '硝酸': { icon: '🧪', color: '#f1c40f', bgColor: 'rgba(241, 196, 15, 0.2)', category: 'liquid' },
+        '氯化铁溶液': { icon: '🧪', color: '#8B4513', bgColor: 'rgba(139, 69, 19, 0.2)', category: 'liquid' },
+        '甘油': { icon: '🧴', color: '#dfe6e9', bgColor: 'rgba(223, 230, 233, 0.2)', category: 'liquid' },
+        '肼': { icon: '🧪', color: '#9b59b6', bgColor: 'rgba(155, 89, 182, 0.2)', category: 'liquid' },
+        '过氧化氢': { icon: '⚗️', color: '#fff', bgColor: 'rgba(255, 255, 255, 0.2)', category: 'liquid' },
+        '硝酸甘油': { icon: '💥', color: '#e74c3c', bgColor: 'rgba(231, 76, 60, 0.2)', category: 'liquid' },
+        '硫酸硝酸混合物': { icon: '🧪', color: '#f39c12', bgColor: 'rgba(243, 156, 18, 0.2)', category: 'liquid' },
+        '硫酸': { icon: '🧪', color: '#f1c40f', bgColor: 'rgba(241, 196, 15, 0.2)', category: 'liquid' },
+        '润滑油': { icon: '🛢️', color: '#2d3436', bgColor: 'rgba(45, 52, 54, 0.2)', category: 'liquid' },
+        '充氨盐水': { icon: '💧', color: '#74b9ff', bgColor: 'rgba(116, 185, 255, 0.15)', category: 'liquid' },
+        '盐水': { icon: '💧', color: '#74b9ff', bgColor: 'rgba(116, 185, 255, 0.15)', category: 'liquid' },
+        '重油': { icon: '🛢️', color: '#2d3436', bgColor: 'rgba(45, 52, 54, 0.2)', category: 'liquid' },
+        '轻油': { icon: '🛢️', color: '#636e72', bgColor: 'rgba(99, 110, 114, 0.2)', category: 'liquid' },
+        // === 气体资源 ===
+        '二氧化碳': { icon: '☁️', color: '#7f8c8d', bgColor: 'rgba(127, 140, 141, 0.15)', category: 'gas' },
+        '硫化氢': { icon: '☁️', color: '#f1c40f', bgColor: 'rgba(241, 196, 15, 0.15)', category: 'gas' },
+        '二氧化硫': { icon: '☁️', color: '#f39c12', bgColor: 'rgba(243, 156, 18, 0.15)', category: 'gas' },
+        '氨': { icon: '☁️', color: '#74b9ff', bgColor: 'rgba(116, 185, 255, 0.15)', category: 'gas' },
+        '氯化氢': { icon: '☁️', color: '#9b59b6', bgColor: 'rgba(155, 89, 182, 0.15)', category: 'gas' },
+        '一氧化氮': { icon: '☁️', color: '#e74c3c', bgColor: 'rgba(231, 76, 60, 0.15)', category: 'gas' },
+        '四氧化氮': { icon: '☁️', color: '#c0392b', bgColor: 'rgba(192, 57, 43, 0.15)', category: 'gas' },
+        '氮气': { icon: '☁️', color: '#74b9ff', bgColor: 'rgba(116, 185, 255, 0.15)', category: 'gas' },
+        '石油气': { icon: '☁️', color: '#2d3436', bgColor: 'rgba(45, 52, 54, 0.15)', category: 'gas' },
+        '二氧化氮': { icon: '☁️', color: '#e74c3c', bgColor: 'rgba(231, 76, 60, 0.15)', category: 'gas' },
+        '氢气': { icon: '☁️', color: '#74b9ff', bgColor: 'rgba(116, 185, 255, 0.15)', category: 'gas' },
+        '氧气': { icon: '☁️', color: '#00b894', bgColor: 'rgba(0, 184, 148, 0.15)', category: 'gas' },
+        '氯气': { icon: '☁️', color: '#00ff00', bgColor: 'rgba(0, 255, 0, 0.15)', category: 'gas' },
+        '含氯石油气': { icon: '☁️', color: '#2d3436', bgColor: 'rgba(45, 52, 54, 0.2)', category: 'gas' },
+        // === 新材料 ===
+        '酚醛树脂板': { icon: '📋', color: '#d35400', bgColor: 'rgba(211, 84, 0, 0.15)', category: 'blue' },
+        '钢齿轮': { icon: '⚙️', color: '#2d3436', bgColor: 'rgba(45, 52, 54, 0.2)', category: 'blue' },
+        '钢管': { icon: '🔧', color: '#636e72', bgColor: 'rgba(99, 110, 114, 0.2)', category: 'blue' },
+        '氯化钙': { icon: '⚪', color: '#fff', bgColor: 'rgba(255, 255, 255, 0.2)', category: 'blue' },
+        '石灰石': { icon: '⬜', color: '#F5F5DC', bgColor: 'rgba(245, 245, 220, 0.2)', category: 'blue' },
+        '铝': { icon: '⚪', color: '#C0C0C0', bgColor: 'rgba(192, 192, 192, 0.2)', category: 'pink' },
+        '青铜板': { icon: '🟫', color: '#CD7F32', bgColor: 'rgba(205, 127, 50, 0.2)', category: 'pink' },
+        '高速传送带': { icon: '📏', color: '#e74c3c', bgColor: 'rgba(231, 76, 60, 0.2)', category: 'pink' },
+        '高速电力机械臂': { icon: '🦾', color: '#e74c3c', bgColor: 'rgba(231, 76, 60, 0.2)', category: 'pink' },
+        '钴板': { icon: '🔷', color: '#0047AB', bgColor: 'rgba(0, 71, 171, 0.2)', category: 'pink' },
+        '氧化钴': { icon: '🔷', color: '#0047AB', bgColor: 'rgba(0, 71, 171, 0.2)', category: 'pink' },
+        '钴钢齿轮': { icon: '⚙️', color: '#0047AB', bgColor: 'rgba(0, 71, 171, 0.2)', category: 'pink' },
+        '钴钢轴承滚珠': { icon: '⚪', color: '#0047AB', bgColor: 'rgba(0, 71, 171, 0.2)', category: 'pink' },
+        '钴钢轴承': { icon: '⚙️', color: '#0047AB', bgColor: 'rgba(0, 71, 171, 0.2)', category: 'pink' },
+        '黄铜箱': { icon: '📦', color: '#DAA520', bgColor: 'rgba(218, 165, 32, 0.2)', category: 'pink' },
+        '热管': { icon: '🔥', color: '#e74c3c', bgColor: 'rgba(231, 76, 60, 0.2)', category: 'pink' },
+        '乏燃料组件': { icon: '⚪', color: '#636e72', bgColor: 'rgba(99, 110, 114, 0.2)', category: 'pink' },
+        '铀235': { icon: '☢️', color: '#00ff00', bgColor: 'rgba(0, 255, 0, 0.2)', category: 'pink' },
+        '铀238': { icon: '☢️', color: '#7f8c8d', bgColor: 'rgba(127, 140, 141, 0.2)', category: 'pink' },
+    },
+
+    machines: {
+        // === 红瓶时代机器 ===
+        'steam_gen': { name: "蒸汽发电机", type: "power", tier: "red", cost: { '铁板': 8, '铜板': 4, '石矿': 5 }, powerGen: 100, fuel: true },
+        'miner_iron': { name: "铁矿钻机", type: "miner", tier: "red", cost: { '铁板': 5, '铁齿轮': 2 }, output: "铁矿", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'miner_copper': { name: "铜矿钻机", type: "miner", tier: "red", cost: { '铁板': 5, '铁齿轮': 2 }, output: "铜矿", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'miner_coal': { name: "煤矿钻机", type: "miner", tier: "red", cost: { '铁板': 5, '铁齿轮': 2 }, output: "煤矿", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'miner_stone': { name: "石矿钻机", type: "miner", tier: "red", cost: { '铁板': 5, '铁齿轮': 2 }, output: "石矿", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'miner_quartz': { name: "石英钻机", type: "miner", tier: "red", cost: { '铁板': 8, '铁齿轮': 3, '玻璃': 2 }, output: "石英矿", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'miner_wood': { name: "自动伐木机", type: "miner", tier: "red", cost: { '铁板': 8, '铁齿轮': 3, '木材': 10 }, output: "木材", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'furnace_iron': { name: "熔铁炉", type: "furnace", tier: "red", cost: { '石矿': 10, '铁板': 3 }, recipe: "铁板", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'furnace_copper': { name: "熔铜炉", type: "furnace", tier: "red", cost: { '石矿': 10, '铜板': 3 }, recipe: "铜板", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'furnace_glass': { name: "玻璃炉", type: "furnace", tier: "red", cost: { '石矿': 15, '石英矿': 5 }, recipe: "玻璃", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_gear': { name: "齿轮制造机", type: "assembler", tier: "red", cost: { '铁板': 10, '铁齿轮': 2, '基础电路板': 1 }, recipe: "铁齿轮", powerCons: 10, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_wire': { name: "铜线加工机", type: "assembler", tier: "red", cost: { '铁板': 8, '铜板': 5, '铜线': 5 }, recipe: "铜线", powerCons: 5, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_wood': { name: "木材加工机", type: "assembler", tier: "red", cost: { '铁板': 10, '铁齿轮': 2, '木材': 15 }, recipe: "木板", powerCons: 5, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_circuit_base': { name: "基础电路板机", type: "assembler", tier: "red", cost: { '铁板': 20, '铜线': 10, '基础电路板': 2 }, recipe: "基础电路板", powerCons: 20, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_pipe': { name: "铁管制造机", type: "assembler", tier: "red", cost: { '铁板': 15, '铁齿轮': 3, '铜板': 5 }, recipe: "铁管", powerCons: 8, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_red': { name: "红瓶组装机", type: "assembler", tier: "red", cost: { '铁板': 30, '铁齿轮': 10, '基础电路板': 5, '玻璃': 5 }, recipe: "红瓶", powerCons: 40, logisticsReq: { belt: 0.2, inserter: 1 } },
+        
+        // === 绿瓶时代机器 ===
+        'miner_tin': { name: "锡矿钻机", type: "miner", tier: "green", cost: { '铁板': 10, '铁齿轮': 5, '基础电路板': 2 }, output: "锡矿", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'miner_galena': { name: "方铅矿钻机", type: "miner", tier: "green", cost: { '铁板': 10, '铁齿轮': 5, '基础电路板': 2 }, output: "方铅矿", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'furnace_tin': { name: "熔锡炉", type: "furnace", tier: "green", cost: { '石矿': 20, '铁板': 10, '铜板': 5 }, recipe: "锡板", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'furnace_lead': { name: "熔铅炉", type: "furnace", tier: "green", cost: { '石矿': 20, '铁板': 10, '铜板': 5 }, recipe: "铅板", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_solder': { name: "焊接板机", type: "assembler", tier: "green", cost: { '铁板': 15, '锡板': 5, '铅板': 5, '基础电路板': 2 }, recipe: "焊接板", powerCons: 15, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_resin': { name: "树脂提取机", type: "assembler", tier: "green", cost: { '铁板': 20, '木板': 10, '基础电路板': 2 }, recipe: "树脂", powerCons: 20, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_flux': { name: "焊接剂机", type: "assembler", tier: "green", cost: { '铁板': 25, '焊接板': 5, '基础电路板': 3 }, recipe: "焊接剂", powerCons: 25, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_carbon': { name: "碳化炉", type: "furnace", tier: "green", cost: { '石矿': 20, '木材': 10, '铁板': 5 }, recipe: "碳", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_tinned_wire': { name: "镀锡铜线机", type: "assembler", tier: "green", cost: { '铁板': 15, '锡板': 3, '铜线': 10 }, recipe: "镀锡铜线", powerCons: 12, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_components': { name: "电子元件机", type: "assembler", tier: "green", cost: { '铁板': 30, '镀锡铜线': 10, '碳': 5, '基础电路板': 3 }, recipe: "基本电子元器件", powerCons: 30, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_green_circuit': { name: "绿电路板机", type: "assembler", tier: "green", cost: { '铁板': 40, '焊接板': 10, '基本电子元器件': 10, '基础电路板': 5 }, recipe: "电路板(绿)", powerCons: 40, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_green': { name: "绿瓶组装机", type: "assembler", tier: "green", cost: { '铁板': 50, '电路板(绿)': 5, '铁齿轮': 10, '基础电路板': 5 }, recipe: "绿瓶", powerCons: 50, logisticsReq: { belt: 0.2, inserter: 1 } },
+        
+        // === 黑瓶时代机器 ===
+        'steel_furnace': { name: "炼钢炉", type: "furnace", tier: "black", cost: { '石矿': 30, '钢材': 5, '石砖': 10 }, recipe: "钢材", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'stone_brick_furnace': { name: "石砖炉", type: "furnace", tier: "black", cost: { '石矿': 20, '石砖': 10 }, recipe: "石砖", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_magazine': { name: "弹匣组装机", type: "assembler", tier: "black", cost: { '铁板': 30, '钢材': 5, '铅板': 5 }, recipe: "标准弹匣", powerCons: 25, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_piercing': { name: "穿甲弹组装机", type: "assembler", tier: "black", cost: { '铁板': 40, '钢材': 8, '铜板': 5 }, recipe: "穿甲弹匣", powerCons: 35, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_grenade': { name: "手雷组装机", type: "assembler", tier: "black", cost: { '铁板': 35, '钢材': 5, '煤矿': 10 }, recipe: "标准手雷", powerCons: 30, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_wall': { name: "墙壁制造机", type: "assembler", tier: "black", cost: { '铁板': 30, '钢材': 5, '石砖': 10 }, recipe: "墙壁", powerCons: 20, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'asm_black': { name: "黑瓶组装机", type: "assembler", tier: "black", cost: { '铁板': 60, '钢材': 10, '穿甲弹匣': 2, '标准手雷': 2 }, recipe: "黑瓶", powerCons: 60, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'electrolyzer': { name: "电解厂", type: "assembler", tier: "black", cost: { '基础电路板': 5, '铁管': 2, '石砖': 5, '铁板': 5 }, recipe: "电解水", powerCons: 100, logisticsReq: { belt: 0.3, inserter: 1 } },
+        'water_pump': { name: "抽水机", type: "miner", tier: "black", cost: { '铁齿轮': 2, '铁管': 3 }, output: "水", powerCons: 10, logisticsReq: { belt: 0.2, inserter: 1 } },
+        
+        // === 蓝瓶时代机器 ===
+        'oil_refinery': { name: "石油精炼厂", type: "assembler", tier: "blue", cost: { '铁齿轮': 10, '电路板': 10, '铁管': 10, '石砖': 10, '钢材': 15 }, recipe: "基础原油处理", powerCons: 150, logisticsReq: { belt: 0.3, inserter: 1 } },
+        'chemical_plant': { name: "化工厂", type: "assembler", tier: "blue", cost: { '铁齿轮': 5, '电路板': 5, '铁管': 5, '玻璃': 5, '钢材': 5 }, recipe: "塑料", powerCons: 80, logisticsReq: { belt: 0.3, inserter: 1 } },
+        'chemical_plant_sulfur': { name: "硫磺化工厂", type: "assembler", tier: "blue", cost: { '铁板': 60, '钢材': 10, '电路板': 5 }, recipe: "硫磺", powerCons: 60, logisticsReq: { belt: 0.3, inserter: 1 } },
+        'chemical_plant_naoh': { name: "氢氧化钠工厂", type: "assembler", tier: "blue", cost: { '铁板': 70, '钢材': 10, '电路板': 5 }, recipe: "氢氧化钠", powerCons: 70, logisticsReq: { belt: 0.3, inserter: 1 } },
+        'wafer_plant': { name: "晶圆制造机", type: "assembler", tier: "blue", cost: { '铁板': 100, '玻璃': 10, '电路板': 5 }, recipe: "晶圆片", powerCons: 100, logisticsReq: { belt: 0.3, inserter: 1 } },
+        'silicon_plant': { name: "硅晶片机", type: "assembler", tier: "blue", cost: { '铁板': 90, '玻璃': 8, '电路板': 5 }, recipe: "硅晶片", powerCons: 90, logisticsReq: { belt: 0.3, inserter: 1 } },
+        'transistor_plant': { name: "晶体管机", type: "assembler", tier: "blue", cost: { '铁板': 80, '电路板': 5, '集成电路': 2 }, recipe: "晶体管", powerCons: 80, logisticsReq: { belt: 0.3, inserter: 1 } },
+        'ic_plant': { name: "集成电路机", type: "assembler", tier: "blue", cost: { '铁板': 120, '电路板': 10, '晶体管': 5 }, recipe: "集成电路", powerCons: 120, logisticsReq: { belt: 0.3, inserter: 1 } },
+        'engine_plant': { name: "内燃机厂", type: "assembler", tier: "blue", cost: { '铁板': 100, '钢材': 10, '电路板': 5 }, recipe: "内燃机", powerCons: 100, logisticsReq: { belt: 0.3, inserter: 1 } },
+        'asm_blue': { name: "蓝瓶组装机", type: "assembler", tier: "blue", cost: { '铁板': 150, '钢材': 15, '集成电路': 5, '内燃机': 3 }, recipe: "蓝瓶", powerCons: 150, logisticsReq: { belt: 0.3, inserter: 1 } },
+        'evaporator': { name: "蒸发炉", type: "furnace", tier: "blue", cost: { '钢材': 5, '石矿': 5 }, recipe: "盐", fuel: true, logisticsReq: { belt: 0.2, inserter: 1 } },
+        'oil_pump': { name: "抽油机", type: "miner", tier: "blue", cost: { '钢齿轮': 10, '电路板': 5, '钢管': 10, '钢材': 5 }, output: "石油", powerCons: 50, logisticsReq: { belt: 0.3, inserter: 1 } },
+        
+        // === 粉瓶时代机器 ===
+        'battery_plant': { name: "电池工厂", type: "assembler", tier: "pink", cost: { '铁板': 150, '钢材': 20, '集成电路': 5 }, recipe: "电池", powerCons: 180, logisticsReq: { belt: 0.4, inserter: 1 } },
+        'motor_plant': { name: "电动机厂", type: "assembler", tier: "pink", cost: { '铁板': 170, '钢材': 20, '集成电路': 5, '内燃机': 3 }, recipe: "电动机", powerCons: 200, logisticsReq: { belt: 0.4, inserter: 1 } },
+        'zinc_plant': { name: "锌板厂", type: "furnace", tier: "pink", cost: { '石矿': 50, '锌矿': 10 }, recipe: "锌板", fuel: true, logisticsReq: { belt: 0.4, inserter: 1 } },
+        'aluminum_plant': { name: "铝板厂", type: "furnace", tier: "pink", cost: { '石矿': 60, '铝土矿': 10 }, recipe: "铝板", fuel: true, logisticsReq: { belt: 0.4, inserter: 1 } },
+        'brass_plant': { name: "黄铜板厂", type: "furnace", tier: "pink", cost: { '石矿': 70, '铜板': 10, '锌板': 5 }, recipe: "黄铜板", fuel: true, logisticsReq: { belt: 0.4, inserter: 1 } },
+        'cobalt_steel_plant': { name: "钴钢板厂", type: "furnace", tier: "pink", cost: { '石矿': 80, '钴矿': 5, '钢材': 10 }, recipe: "钴钢板", fuel: true, logisticsReq: { belt: 0.4, inserter: 1 } },
+        'express_belt_plant': { name: "极速传送带厂", type: "assembler", tier: "pink", cost: { '铁板': 200, '钴钢板': 10, '集成电路': 5 }, recipe: "极速传送带", powerCons: 250, logisticsReq: { belt: 0.4, inserter: 1 } },
+        'express_inserter_plant': { name: "流光机械臂厂", type: "assembler", tier: "pink", cost: { '铁板': 220, '钴钢板': 10, '集成电路': 5 }, recipe: "流光电力机械臂", powerCons: 280, logisticsReq: { belt: 0.4, inserter: 1 } },
+        'robot_frame_plant': { name: "机器人构架厂", type: "assembler", tier: "pink", cost: { '铁板': 250, '钢材': 20, '集成电路': 5, '电池': 5 }, recipe: "机器人构架", powerCons: 300, logisticsReq: { belt: 0.4, inserter: 1 } },
+        'concrete_plant': { name: "混凝土厂", type: "assembler", tier: "pink", cost: { '石矿': 100, '钢材': 10, '石英矿': 10 }, recipe: "标准混凝土", powerCons: 150, logisticsReq: { belt: 0.4, inserter: 1 } },
+        'multi_furnace': { name: "多功能熔炉", type: "furnace", tier: "pink", cost: { '集成电路': 5, '石砖': 10, '钢材': 10, '钢管': 10 }, recipe: "钴钢板", fuel: true, logisticsReq: { belt: 0.4, inserter: 1 } },
+        'nuclear_reactor': { name: "核反应堆", type: "power", tier: "pink", cost: { '集成电路': 500, '标准混凝土': 500, '热管': 25, '钢材': 250 }, powerGen: 54000, fuel: true },
+        'fuel_rod_plant': { name: "燃料棒厂", type: "assembler", tier: "pink", cost: { '铁板': 300, '钢材': 30, '集成电路': 10 }, recipe: "铀燃料棒", powerCons: 350, logisticsReq: { belt: 0.4, inserter: 1 } },
+        'centrifuge': { name: "离心机", type: "assembler", tier: "pink", cost: { '铁齿轮': 100, '集成电路': 100, '标准混凝土': 100, '钢材': 50 }, recipe: "铀浓缩处理", powerCons: 500, logisticsReq: { belt: 0.4, inserter: 1 } },
+        'asm_pink': { name: "粉瓶组装机", type: "assembler", tier: "pink", cost: { '铁板': 350, '钢材': 30, '集成电路': 10, '机器人构架': 2 }, recipe: "粉瓶", powerCons: 400, logisticsReq: { belt: 0.4, inserter: 1 } },
+        
+        // === 物流系统（已改为纯资源，通过组装机生产） ===
+        'repair_robot': { name: "修理机器人", type: "logistics", tier: "pink", cost: { '铁板': 80, '钢材': 10, '集成电路': 3 }, repairSpeed: 5, powerCons: 50, logisticsReq: {} },
+
+    },
+
+    recipes: {
+        // === 红瓶科技配方 ===
+        '铁板': { input: { '铁矿': 1 }, output: { '铁板': 1 }, time: 3.2 },
+        '铜板': { input: { '铜矿': 1 }, output: { '铜板': 1 }, time: 3.2 },
+        '玻璃': { input: { '石英矿': 1 }, output: { '玻璃': 1 }, time: 3.2 },
+        '木板': { input: { '木材': 1 }, output: { '木板': 2 }, time: 0.5 },
+        '铁齿轮': { input: { '铁板': 2 }, output: { '铁齿轮': 1 }, time: 0.5 },
+        '铜线': { input: { '铜板': 1 }, output: { '铜线': 2 }, time: 0.5 },
+        '基础电路板': { input: { '铜线': 3, '木板': 1 }, output: { '基础电路板': 1 }, time: 1 },
+        '铁管': { input: { '铁板': 1 }, output: { '铁管': 1 }, time: 0.5 },
+        '红瓶': { input: { '铁齿轮': 2, '基础电路板': 1, '玻璃': 1 }, output: { '红瓶': 1 }, time: 5 },
+        
+        // === 绿瓶科技配方 ===
+        '锡板': { input: { '锡矿': 1 }, output: { '锡板': 1 }, time: 3.2 },
+        '铅板': { input: { '方铅矿': 1 }, output: { '铅板': 1 }, time: 3.2 },
+        '焊接板': { input: { '锡板': 4, '铅板': 7 }, output: { '焊接板': 11 }, time: 7 },
+        '树脂': { input: { '木材': 1 }, output: { '树脂': 1 }, time: 1 },
+        '焊接剂': { input: { '树脂': 1, '焊接板': 4 }, output: { '焊接剂': 5 }, time: 2 },
+        '碳': { input: { '木材': 1 }, output: { '碳': 1 }, time: 1.6 },
+        '镀锡铜线': { input: { '铜线': 3, '锡板': 1 }, output: { '镀锡铜线': 3 }, time: 0.5 },
+        '基本电子元器件': { input: { '镀锡铜线': 2, '碳': 1 }, output: { '基本电子元器件': 5 }, time: 2 },
+        '电路板(绿)': { input: { '焊接剂': 1, '基本电子元器件': 4, '基础电路板': 1 }, output: { '电路板(绿)': 1 }, time: 1 },
+        '电力机械臂': { input: { '铁齿轮': 1, '基础电路板': 1, '铁板': 1 }, output: { '电力机械臂': 1 }, time: 0.5 },
+        '基础传送带': { input: { '铁齿轮': 2, '锡板': 2 }, output: { '基础传送带': 2 }, time: 0.5 },
+        '高级传送带': { input: { '铁齿轮': 4, '基础传送带': 1, '铜板': 2 }, output: { '高级传送带': 1 }, time: 0.5 },
+        '快速机械臂': { input: { '铁齿轮': 2, '基础电路板': 1, '电力机械臂': 1, '铜板': 1 }, output: { '快速机械臂': 1 }, time: 0.5 },
+        '绿瓶': { input: { '电路板(绿)': 1, '基础传送带': 1, '电力机械臂': 1 }, output: { '绿瓶': 1 }, time: 6 },
+        
+        // === 黑瓶科技配方 ===
+        '石砖': { input: { '石矿': 2 }, output: { '石砖': 1 }, time: 3.2 },
+        '标准弹匣': { input: { '煤矿': 1, '铁矿': 1, '铅板': 1 }, output: { '标准弹匣': 1 }, time: 1 },
+        '钢材': { input: { '铁板': 1, '氧气': 10 }, output: { '钢材': 1 }, time: 3.2 },
+        '穿甲弹匣': { input: { '铜板': 2, '钢材': 1, '标准弹匣': 2 }, output: { '穿甲弹匣': 2 }, time: 6 },
+        '标准手雷': { input: { '煤矿': 10, '铁板': 5 }, output: { '标准手雷': 1 }, time: 8 },
+        '墙壁': { input: { '石砖': 5 }, output: { '墙壁': 1 }, time: 0.5 },
+        '黑瓶': { input: { '穿甲弹匣': 1, '标准手雷': 1, '墙壁': 2 }, output: { '黑瓶': 2 }, time: 10 },
+        
+        // === 蓝瓶科技配方 ===
+        '盐': { input: { '水': 25 }, output: { '盐': 1 }, time: 0.5 },
+        '氢氧化钠': { input: { '盐': 1, '纯净水': 10 }, output: { '氢氧化钠': 1, '氯气': 25, '氢气': 10 }, time: 2 },
+        '氯化氢': { input: { '氯气': 12.5, '氢气': 10 }, output: { '氯化氢': 25 }, time: 1 },
+        '氯化钙': { input: { '石灰石': 1, '氯化氢': 50 }, output: { '氯化钙': 1 }, time: 1 },
+        '晶圆片': { input: { '石英矿': 2, '碳': 1, '氯化钙': 2 }, output: { '晶圆片': 2 }, time: 3.2 },
+        '硅晶片': { input: { '晶圆片': 1 }, output: { '硅晶片': 8 }, time: 5 },
+        '塑料': { input: { '石油气': 20, '氯气': 20 }, output: { '塑料': 2 }, time: 1 },
+        '酚醛树脂板': { input: { '木材': 1, '树脂': 1 }, output: { '酚醛树脂板': 2 }, time: 0.5 },
+        '氯化铁溶液': { input: { '铁矿': 1, '氯化氢': 30 }, output: { '氯化铁溶液': 50 }, time: 2.5 },
+        '电路板': { input: { '酚醛树脂板': 1, '铜板': 1, '锡板': 1, '氯化铁溶液': 5 }, output: { '电路板': 1 }, time: 5 },
+        '硫化氢': { input: { '含氯石油气': 20 }, output: { '石油气': 20, '硫化氢': 10 }, time: 1 },
+        '硫磺': { input: { '硫化氢': 50, '氧气': 25 }, output: { '硫磺': 5 }, time: 1 },
+        '晶体管': { input: { '镀锡铜线': 3, '硅晶片': 2, '塑料': 1 }, output: { '晶体管': 5 }, time: 3.5 },
+        '集成电路': { input: { '焊接剂': 2, '基本电子元器件': 4, '晶体管': 4, '电路板': 1 }, output: { '集成电路': 1 }, time: 5 },
+        '钢齿轮': { input: { '钢材': 2 }, output: { '钢齿轮': 1 }, time: 0.5 },
+        '钢管': { input: { '钢材': 1 }, output: { '钢管': 1 }, time: 0.5 },
+        '内燃机': { input: { '铁齿轮': 1, '铁管': 1, '钢材': 1 }, output: { '内燃机': 1 }, time: 10 },
+        '蓝瓶': { input: { '内燃机': 2, '集成电路': 3, '氢氧化钠': 2, '硫磺': 1 }, output: { '蓝瓶': 2 }, time: 14 },
+        
+        // === 粉瓶科技配方 ===
+        '硫酸': { input: { '硫化氢': 50, '氧气': 100 }, output: { '硫酸': 50 }, time: 1 },
+        '电池': { input: { '钢材': 1, '铅板': 2, '硫酸': 20 }, output: { '电池': 1 }, time: 4 },
+        '润滑油': { input: { '重油': 10 }, output: { '润滑油': 10 }, time: 1 },
+        '电动机': { input: { '内燃机': 1, '电路板': 2, '润滑油': 15 }, output: { '电动机': 1 }, time: 10 },
+        '机器人构架': { input: { '电池': 2, '电动机': 1, '钢材': 1 }, output: { '机器人构架': 1 }, time: 20 },
+        '石灰石': { input: { '石矿': 1 }, output: { '石灰石': 1, '二氧化碳': 25 }, time: 2 },
+        '标准混凝土': { input: { '石英矿': 1, '石灰石': 5, '水': 100 }, output: { '标准混凝土': 10 }, time: 10 },
+        '热管': { input: { '铜板': 10, '钢材': 5 }, output: { '热管': 1 }, time: 1 },
+        '乏燃料组件': { input: { '钢材': 2, '铅板': 5 }, output: { '乏燃料组件': 10 }, time: 2.5 },
+        '铀燃料棒': { input: { '乏燃料组件': 10, '铀235': 1, '铀238': 19 }, output: { '铀燃料棒': 10 }, time: 10 },
+        '锌板': { input: { '锌矿': 1, '硫酸': 10 }, output: { '锌板': 1 }, time: 1.6 },
+        '黄铜板': { input: { '铜板': 3, '锌板': 2 }, output: { '黄铜板': 1 }, time: 16 },
+        '黄铜箱': { input: { '黄铜板': 8 }, output: { '黄铜箱': 1 }, time: 0.5 },
+        '青铜板': { input: { '铜板': 3, '锡板': 2 }, output: { '青铜板': 5 }, time: 16 },
+        '高速传送带': { input: { '钢齿轮': 4, '基础传送带': 1, '青铜板': 2 }, output: { '高速传送带': 1 }, time: 0.5 },
+        '高速电力机械臂': { input: { '钢齿轮': 1, '电路板': 1, '电力机械臂': 1, '青铜板': 1 }, output: { '高速电力机械臂': 1 }, time: 0.5 },
+        '铝': { input: { '铝土矿': 1, '氢氧化钠': 1 }, output: { '铝': 1 }, time: 2 },
+        '铝板': { input: { '碳': 1, '铝': 2 }, output: { '铝板': 2 }, time: 3.2 },
+        '钴板': { input: { '氧化钴': 1, '硫酸': 10 }, output: { '钴板': 1 }, time: 3.2 },
+        '氧化钴': { input: { '铜矿': 7, '碳': 1, '石灰石': 1, '氢气': 5 }, output: { '铜板': 11, '氧化钴': 3 }, time: 25 },
+        '钴钢板': { input: { '铁板': 14, '钴板': 1 }, output: { '钴钢板': 10 }, time: 32 },
+        '钴钢齿轮': { input: { '钴钢板': 2 }, output: { '钴钢齿轮': 1 }, time: 0.5 },
+        '钴钢轴承滚珠': { input: { '钴钢板': 1 }, output: { '钴钢轴承滚珠': 12 }, time: 0.5 },
+        '钴钢轴承': { input: { '钴钢轴承滚珠': 16, '钴钢板': 1 }, output: { '钴钢轴承': 1 }, time: 0.5 },
+        '极速传送带': { input: { '钴钢齿轮': 4, '钴钢轴承': 4, '高速传送带': 1, '铝板': 2 }, output: { '极速传送带': 1 }, time: 0.5 },
+        '流光电力机械臂': { input: { '钴钢齿轮': 1, '钴钢轴承': 1, '集成电路': 1, '高速电力机械臂': 1, '铝板': 1 }, output: { '流光电力机械臂': 1 }, time: 3.5 },
+        '粉瓶': { input: { '机器人构架': 1, '黄铜箱': 2, '极速传送带': 2, '流光电力机械臂': 1 }, output: { '粉瓶': 3 }, time: 21 },
+        
+        // === 液体/气体处理 ===
+        '纯净水': { input: { '水': 100 }, output: { '纯净水': 100 }, time: 2 },
+        '电解水': { input: { '纯净水': 10 }, output: { '氢气': 20, '氧气': 12.5 }, time: 1 },
+        '基础原油处理': { input: { '石油': 100 }, output: { '重油': 60, '轻油': 40, '含氯石油气': 25 }, time: 5 },
+        
+        // === 补充缺失配方 ===
+        '塑料': { input: { '石油气': 20, '氯气': 20 }, output: { '塑料': 2 }, time: 1 },
+        '盐': { input: { '水': 25 }, output: { '盐': 1 }, time: 0.5 },
+        '氧化钴': { input: { '铜矿': 7, '碳': 1, '石灰石': 1, '氢气': 5 }, output: { '铜板': 11, '氧化钴': 3 }, time: 25 },
+    },
+
+    techBranches: {
+        heavy: { name: "重工业", miningSpeed: 1.3, smeltSpeed: 1.2, powerReduction: 0.9 },
+        energy: { name: "能源工程", genBonus: 1.25, powerReduction: 0.85, pollutionReduction: 0.8 },
+        chemical: { name: "化学工艺", materialReduction: 0.85, outputBonus: 1.1 },
+        logistics: { name: "物流优化", beltBonus: 1.5, inserterBonus: 1.4, logisticsCostReduction: 0.8 }
+    },
+
+    achievements: [
+        { id: 'clicker', name: '手撸大师', desc: '手动点击1000次', icon: '👆', condition: () => state.stats.manualClicks >= 1000 },
+        { id: 'power_master', name: '电力大亨', desc: '发电量突破10000W', icon: '⚡', condition: () => state.stats.maxPowerGen >= 10000 },
+        { id: 'industrial', name: '工业巨头', desc: '拥有100台机器', icon: '🏭', condition: () => state.stats.totalMachines >= 100 },
+        { id: 'scientist_green', name: '电子专家', desc: '生产100个绿瓶', icon: '🔬', condition: () => state.resources['绿瓶'] >= 100 },
+        { id: 'scientist_black', name: '军工专家', desc: '生产100个黑瓶', icon: '💣', condition: () => state.resources['黑瓶'] >= 100 },
+        { id: 'scientist_blue', name: '石化专家', desc: '生产100个蓝瓶', icon: '🛢️', condition: () => state.resources['蓝瓶'] >= 100 },
+        { id: 'scientist_pink', name: '核子专家', desc: '生产100个粉瓶', icon: '☢️', condition: () => state.resources['粉瓶'] >= 100 },
+        { id: 'logistics', name: '物流专家', desc: '拥有50条传送带', icon: '🚛', condition: () => (state.resources['基础传送带'] || 0) + (state.resources['高级传送带'] || 0) + (state.resources['极速传送带'] || 0) >= 50 },
+        { id: 'clean', name: '环保先锋', desc: '污染值保持在20%以下1小时', icon: '🌱', condition: () => state.stats.lowPollutionTime >= 36000 },
+        { id: 'nuclear', name: '核能先驱', desc: '建造核反应堆', icon: '⚛️', condition: () => (state.buildings['nuclear_reactor']?.count || 0) > 0 },
+        { id: 'master', name: '工业大师', desc: '解锁所有科技阶段', icon: '👑', condition: () => state.techEras.pink.unlocked }
+    ],
+
+    wonderRequirements: { 
+        '铁板': 50000, '铜板': 50000, '锡板': 30000, '铅板': 30000, 
+        '钢材': 20000, '铁齿轮': 20000, '基础电路板': 10000, '电路板(绿)': 5000,
+        '集成电路': 2000, '内燃机': 1000, '电池': 2000, '粉瓶': 500
+    }
+};
+
+let state = {
+    resources: {},
+    buildings: {},
+    techEras: { ...CONFIG.techEras },
+    techBranch: null,
+    stats: { manualClicks: 0, maxPowerGen: 0, totalMachines: 0, lowPollutionTime: 0, startTime: Date.now() },
+    achievements: {},
+    wonderProgress: 0,
+    pollution: 0
+};
+
+let previousResources = {};
+
+function log(m, type = 'normal') {
+    // 同时输出到控制台
+    console.log(`> ${m}`);
+    
+    // 显示Toast提示框
+    showToast(m, type);
+    
+    // 同时保留日志到游戏日志面板
+    const l = document.getElementById('game-log');
+    if(l) {
+        const d = document.createElement('div'); 
+        d.innerText = `> ${m}`;
+        if (type === 'warning') d.className = 'warning';
+        if (type === 'danger') d.className = 'danger';
+        if (type === 'success') d.className = 'success';
+        l.prepend(d); 
+        if(l.children.length > 20) l.lastChild.remove();
+    }
+}
+
+function showToast(message, type = 'normal') {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    
+    // 图标映射
+    const icons = {
+        normal: '💬',
+        warning: '⚠️',
+        danger: '❌',
+        success: '✅'
+    };
+    
+    // 创建toast元素
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `
+        <span class="toast-icon">${icons[type] || icons.normal}</span>
+        <span class="toast-message">${message}</span>
+    `;
+    
+    // 添加到容器
+    container.appendChild(toast);
+    
+    // 3秒后自动移除
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(100%)';
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.parentNode.removeChild(toast);
+                }
+            }, 300);
+        }
+    }, 3000);
+}
+
+function init() {
+    try {
+        const saved = localStorage.getItem('factory_v5_full_save');
+        if (saved) {
+            const data = JSON.parse(saved);
+            if (!data.buildings || !data.resources) {
+                localStorage.removeItem('factory_v5_full_save');
+            }
+        }
+    } catch(e) {
+        localStorage.removeItem('factory_v5_full_save');
+    }
+
+    Object.keys(CONFIG.recipes).forEach(r => state.resources[r] = 0);
+    ['铁矿','铜矿','锡矿','方铅矿','煤矿','石矿','石英矿','木材','盐','铝土矿','锌矿','石灰石','铀矿','钴矿'].forEach(r => { 
+        if(!(r in state.resources)) state.resources[r] = 0; 
+    });
+    
+    state.resources['铁矿'] = 50; 
+    state.resources['煤矿'] = 100; 
+    state.resources['石矿'] = 50;
+    state.resources['铁齿轮'] = 10;
+    state.resources['基础传送带'] = 5;
+    state.resources['电力机械臂'] = 5;
+
+    Object.keys(CONFIG.machines).forEach(k => { 
+        state.buildings[k] = { count: 0, fuelTime: 0, progress: 0, running: true }; 
+    });
+
+    try {
+        const saved = localStorage.getItem('factory_v5_full_save');
+        if(saved) {
+            const data = JSON.parse(saved);
+            // 合并而不是完全覆盖，确保新添加的资源也能被正确初始化
+            if (data.resources) {
+                Object.assign(state.resources, data.resources);
+            }
+            if (data.buildings) {
+                Object.assign(state.buildings, data.buildings);
+            }
+            if (data.techEras) {
+                Object.assign(state.techEras, data.techEras);
+            }
+            if (data.achievements) {
+                Object.assign(state.achievements, data.achievements);
+            }
+            if (data.stats) {
+                Object.assign(state.stats, data.stats);
+            }
+            if (data.wonderProgress !== undefined) {
+                state.wonderProgress = data.wonderProgress;
+            }
+            if (data.techBranch) {
+                state.techBranch = data.techBranch;
+            }
+            Object.keys(CONFIG.machines).forEach(k => {
+                if (!state.buildings[k]) state.buildings[k] = { count: 0, fuelTime: 0, progress: 0, running: true };
+                if (state.buildings[k].running === undefined) state.buildings[k].running = true;
+            });
+            if (state.techBranch) updateTechBranchUI();
+            updateTechProgressUI();
+        }
+    } catch(e) { 
+        log('存档加载失败'); 
+    }
+
+    CONFIG.achievements.forEach(a => { 
+        if (!state.achievements[a.id]) state.achievements[a.id] = false; 
+    });
+
+    try {
+        renderBase();
+        renderAchievements();
+        renderWonderRequirements();
+        checkUnlock();
+    } catch(e) {
+        log('界面渲染失败');
+    }
+
+    setInterval(tick, 100); 
+    
+    log('网页工厂 5.0 初始化完成');
+}
+
+function switchPage(p, btnElement) {
+    const eraMap = { green: 'green', black: 'black', blue: 'blue', pink: 'pink' };
+    if (eraMap[p] && !state.techEras[eraMap[p]].unlocked) {
+        log(`${CONFIG.techEras[eraMap[p]].name} 尚未解锁！`, 'warning');
+        return;
+    }
+    
+    document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    const pageEl = document.getElementById(`page-${p}`);
+    if (pageEl) pageEl.classList.add('active');
+    if(btnElement) btnElement.classList.add('active');
+}
+
+function resetGame() {
+    if (!confirm('确定要重置游戏吗？所有进度将丢失！')) return;
+    
+    localStorage.removeItem('factory_v5_full_save');
+    
+    // 重置状态
+    state.resources = {};
+    state.buildings = {};
+    state.techEras = { ...CONFIG.techEras };
+    state.techEras.red.unlocked = true;
+    state.techEras.green.unlocked = false;
+    state.techEras.black.unlocked = false;
+    state.techEras.blue.unlocked = false;
+    state.techEras.pink.unlocked = false;
+    state.techBranch = null;
+    state.stats = { manualClicks: 0, maxPowerGen: 0, totalMachines: 0, lowPollutionTime: 0, startTime: Date.now() };
+    state.achievements = {};
+    state.wonderProgress = 0;
+    state.pollution = 0;
+    
+    // 初始化资源
+    Object.keys(CONFIG.recipes).forEach(r => state.resources[r] = 0);
+    ['铁矿','铜矿','锡矿','方铅矿','煤矿','石矿','石英矿','木材','盐','铝土矿','锌矿','石灰石','铀矿','钴矿'].forEach(r => { 
+        if(!(r in state.resources)) state.resources[r] = 0; 
+    });
+    
+    // 初始资源
+    state.resources['铁矿'] = 50; 
+    state.resources['煤矿'] = 100; 
+    state.resources['石矿'] = 50;
+    state.resources['铁齿轮'] = 10;
+    state.resources['基础传送带'] = 5;
+    state.resources['电力机械臂'] = 5;
+    
+    // 初始化建筑
+    Object.keys(CONFIG.machines).forEach(k => { 
+        state.buildings[k] = { count: 0, fuelTime: 0, progress: 0, running: true }; 
+    });
+    
+    // 重置成就
+    CONFIG.achievements.forEach(a => { state.achievements[a.id] = false; });
+    
+    // 重置UI
+    document.getElementById('current-era').innerText = '🔴 红瓶时代';
+    document.getElementById('tech-branch-tag').innerText = '未选择科技分支';
+    
+    // 重置标签页
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.id === 'btn-red-tab') {
+            btn.classList.add('active');
+            btn.innerText = '🔴 基础工业';
+        } else if (btn.id === 'btn-green-tab') {
+            btn.classList.add('locked');
+            btn.innerText = '🔒 绿瓶';
+        } else if (btn.id === 'btn-black-tab') {
+            btn.classList.add('locked');
+            btn.innerText = '🔒 黑瓶';
+        } else if (btn.id === 'btn-blue-tab') {
+            btn.classList.add('locked');
+            btn.innerText = '🔒 蓝瓶';
+        } else if (btn.id === 'btn-pink-tab') {
+            btn.classList.add('locked');
+            btn.innerText = '🔒 粉瓶';
+        }
+    });
+    
+    // 切换到红瓶页面
+    document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
+    document.getElementById('page-red').classList.add('active');
+    
+    // 隐藏奇迹面板
+    document.getElementById('wonder-panel').style.display = 'none';
+    
+    log('游戏已重置！', 'success');
+    renderBase();
+    renderAchievements();
+}
+
+function selectTechBranch(branch) {
+    if (state.techBranch) { log('已选择科技分支，无法更改'); return; }
+    state.techBranch = branch; 
+    updateTechBranchUI();
+    log(`已选择: ${CONFIG.techBranches[branch].name}`);
+    if (branch === 'chemical') {
+        Object.keys(CONFIG.recipes).forEach(r => {
+            Object.keys(CONFIG.recipes[r].input).forEach(i => {
+                CONFIG.recipes[r].input[i] = Math.ceil(CONFIG.recipes[r].input[i] * CONFIG.techBranches.chemical.materialReduction);
+            });
+        });
+    }
+}
+
+function updateTechBranchUI() {
+    const branch = state.techBranch; 
+    if (!branch) return;
+    document.getElementById('tech-branch-tag').innerText = CONFIG.techBranches[branch].name;
+    document.querySelectorAll('.tech-branch').forEach(el => { 
+        el.classList.remove('selected'); 
+    });
+    document.getElementById(`tech-${branch}`).classList.add('selected');
+    document.querySelectorAll('.tech-branch button').forEach(btn => {
+        btn.disabled = true;
+        if (btn.id === `btn-tech-${branch}`) { 
+            btn.innerText = '已选择'; 
+        }
+    });
+}
+
+function updateTechProgressUI() {
+    const eras = ['red', 'green', 'black', 'blue', 'pink'];
+    const bottleMap = { red: '红瓶', green: '绿瓶', black: '黑瓶', blue: '蓝瓶', pink: '粉瓶' };
+    
+    eras.forEach((era, index) => {
+        const stageEl = document.getElementById(`stage-${era === 'red' ? 'green' : era}`);
+        if (!stageEl) return;
+        
+        const bottle = bottleMap[era];
+        const count = state.resources[bottle] || 0;
+        const target = CONFIG.techEras[era].target;
+        const progress = Math.min(100, (count / target) * 100);
+        
+        if (era === 'red' || state.techEras[era].unlocked) {
+            stageEl.classList.remove('locked', 'current');
+            stageEl.classList.add('completed');
+        } else if (index === 0 || state.techEras[eras[index - 1]].unlocked) {
+            stageEl.classList.remove('locked', 'completed');
+            stageEl.classList.add('current');
+            const bar = stageEl.querySelector('.tech-stage-progress-bar');
+            if (bar) bar.style.width = `${progress}%`;
+        }
+    });
+}
+
+function calculateLogistics() {
+    let totalBeltReq = 0, totalInserterReq = 0;
+    Object.keys(state.buildings).forEach(k => {
+        const b = state.buildings[k], conf = CONFIG.machines[k];
+        if (b.count > 0 && conf.logisticsReq) {
+            totalBeltReq += b.count * (conf.logisticsReq.belt || 0);
+            totalInserterReq += b.count * (conf.logisticsReq.inserter || 0);
+        }
+    });
+    // 从资源仓库获取传送带和机械臂数量（改为纯资源后）
+    const beltBasic = state.resources['基础传送带'] || 0;
+    const beltAdvanced = state.resources['高级传送带'] || 0;
+    const beltExpress = state.resources['极速传送带'] || 0;
+    const totalBeltCapacity = beltBasic * 5 + beltAdvanced * 15 + beltExpress * 40;
+    const inserterBasic = state.resources['电力机械臂'] || 0;
+    const inserterFast = state.resources['快速机械臂'] || 0;
+    const inserterExpress = state.resources['流光电力机械臂'] || 0;
+    const totalInserterSpeed = inserterBasic * 1 + inserterFast * 2.5 + inserterExpress * 6;
+    return {
+        beltRatio: totalBeltReq > 0 ? Math.min(1, totalBeltCapacity / totalBeltReq) : 1,
+        inserterRatio: totalInserterReq > 0 ? Math.min(1, totalInserterSpeed / totalInserterReq) : 1,
+        totalBeltReq, totalBeltCapacity, totalInserterReq, totalInserterSpeed
+    };
+}
+
+function tick() {
+    let gen = 0, cons = 0;
+    
+    Object.keys(state.buildings).forEach(k => {
+        const b = state.buildings[k], conf = CONFIG.machines[k];
+        if (b.count <= 0) return;
+        
+        if (conf.fuel) {
+            // 燃料系统：每个机器需要独立的燃料
+            // fuelTime 表示该类型建筑的燃料时间（共享）
+            // 当 fuelTime <= 0 时，需要消耗煤矿来补充
+            
+            if (b.fuelTime <= 0) {
+                // 需要 b.count 个煤矿来补充所有机器的燃料
+                if (state.resources['煤矿'] >= b.count) {
+                    state.resources['煤矿'] -= b.count;
+                    b.fuelTime = 100; // 补充100燃料时间（加快消耗速度）
+                }
+            }
+            
+            if (b.fuelTime > 0 && conf.powerGen) {
+                let power = b.count * conf.powerGen;
+                if (state.techBranch === 'energy') power *= CONFIG.techBranches.energy.genBonus;
+                gen += power;
+            }
+        }
+        if (conf.powerCons) {
+            let power = b.count * conf.powerCons;
+            if (state.techBranch === 'heavy') power *= CONFIG.techBranches.heavy.powerReduction;
+            if (state.techBranch === 'energy') power *= CONFIG.techBranches.energy.powerReduction;
+            cons += power;
+        }
+    });
+    
+    if (gen > state.stats.maxPowerGen) state.stats.maxPowerGen = gen;
+    const powerRatio = cons === 0 ? 1 : (gen >= cons ? 1 : gen / cons);
+    
+    // 电力不足提示（每5秒提示一次，避免刷屏）
+    if (cons > gen && cons > 0) {
+        const now = Date.now();
+        if (!state.lastPowerWarning || now - state.lastPowerWarning > 5000) {
+            log(`⚠️ 电力不足！需求: ${Math.floor(cons)}W / 供应: ${Math.floor(gen)}W`, 'warning');
+            state.lastPowerWarning = now;
+        }
+    }
+    
+    Object.keys(state.buildings).forEach(k => {
+        const b = state.buildings[k], conf = CONFIG.machines[k];
+        if (b.count <= 0) return;
+        const isRunning = b.running !== false;
+        
+        // 消耗燃料时间（熔炉消耗更快）
+        if (conf.fuel && b.fuelTime > 0) {
+            if (conf.type === 'furnace') {
+                b.fuelTime -= 0.5; // 熔炉每tick消耗0.5燃料时间（5倍消耗，约20秒消耗完）
+            } else {
+                b.fuelTime -= 0.2; // 其他建筑每tick消耗0.2燃料时间（约50秒消耗完）
+            }
+        }
+        
+        let speedMultiplier = 1;
+        if (state.techBranch === 'heavy') {
+            if (conf.type === 'miner') speedMultiplier *= CONFIG.techBranches.heavy.miningSpeed;
+            if (conf.type === 'furnace') speedMultiplier *= CONFIG.techBranches.heavy.smeltSpeed;
+        }
+        
+        const finalMultiplier = speedMultiplier * (conf.fuel ? 1 : powerRatio);
+        
+        if (conf.output && b.fuelTime > 0 && isRunning) {
+            state.resources[conf.output] += 0.05 * b.count * finalMultiplier;
+        }
+        
+        if (conf.recipe && isRunning) {
+            const r = CONFIG.recipes[conf.recipe];
+            const active = conf.fuel ? (b.fuelTime > 0) : (powerRatio > 0);
+            if (active && hasInput(r)) {
+                b.progress += finalMultiplier * (b.count * 0.1);
+                if (b.progress >= r.time) {
+                    consumeInput(r);
+                    let outputMultiplier = state.techBranch === 'chemical' ? CONFIG.techBranches.chemical.outputBonus : 1;
+                    for(let o in r.output) {
+                        state.resources[o] += r.output[o] * b.count * outputMultiplier;
+                    }
+                    b.progress = 0;
+                    checkUnlock();
+                }
+            }
+        }
+    });
+    
+    state.stats.totalMachines = Object.values(state.buildings).reduce((sum, b) => sum + b.count, 0);
+    checkAchievements(); 
+    updateWonderProgress(); 
+    updateUI(gen, cons, powerRatio);
+    updateTechProgressUI();
+}
+
+function hasInput(r) { 
+    for(let i in r.input) {
+        if((state.resources[i]||0) < r.input[i]) return false; 
+    }
+    return true; 
+}
+
+function consumeInput(r) { 
+    for(let i in r.input) {
+        state.resources[i] -= r.input[i]; 
+    }
+}
+
+function checkUnlock() {
+    const eras = ['green', 'black', 'blue', 'pink'];
+    const bottleMap = { green: '绿瓶', black: '黑瓶', blue: '蓝瓶', pink: '粉瓶' };
+    
+    eras.forEach(era => {
+        if (state.techEras[era].unlocked) return;
+        
+        let canUnlock = false;
+        if (era === 'green') {
+            canUnlock = state.resources['红瓶'] >= 100;
+        } else if (era === 'black') {
+            canUnlock = state.resources['红瓶'] >= 100 && state.resources['绿瓶'] >= 100;
+        } else if (era === 'blue') {
+            canUnlock = state.resources['红瓶'] >= 100 && state.resources['绿瓶'] >= 100 && state.resources['黑瓶'] >= 100;
+        } else if (era === 'pink') {
+            canUnlock = state.resources['红瓶'] >= 100 && state.resources['绿瓶'] >= 100 && state.resources['黑瓶'] >= 100 && state.resources['蓝瓶'] >= 100;
+        }
+        
+        if (canUnlock) {
+            state.techEras[era].unlocked = true;
+            const eraNames = { green: '绿瓶', black: '黑瓶', blue: '蓝瓶', pink: '粉瓶' };
+            log(`${eraNames[era]}工业时代已解锁`, 'success');
+            
+            const btn = document.getElementById(`btn-${era}-tab`);
+            if (btn) {
+                btn.classList.remove('locked');
+                btn.innerText = `${era === 'green' ? '🟢' : era === 'black' ? '⚫' : era === 'blue' ? '🔵' : '🌸'} ${eraNames[era]}`;
+            }
+            
+            const eraColors = { green: '#3a4a3a', black: '#2a2a2a', blue: '#2a2a3a', pink: '#3a2a3a' };
+            const eraIcons = { green: '🟢', black: '⚫', blue: '🔵', pink: '🌸' };
+            document.getElementById('current-era').style.color = eraColors[era];
+            document.getElementById('current-era').innerText = `${eraIcons[era]} ${eraNames[era]}`;
+            
+            if (era === 'green') {
+                document.getElementById('wonder-panel').style.display = 'block';
+            }
+            
+            updateTechInfo();
+        }
+    });
+}
+
+function updateTechInfo() {
+    const info = document.getElementById('tech-info');
+    if (state.techEras.pink.unlocked) {
+        info.innerHTML = "科技状态：<b>粉瓶时代 - 核能纪元</b><br><small>所有科技已解锁</small>";
+    } else if (state.techEras.blue.unlocked) {
+        info.innerHTML = "科技状态：<b>蓝瓶时代 - 石化工业</b><br><small>目标：100蓝瓶</small>";
+    } else if (state.techEras.black.unlocked) {
+        info.innerHTML = "科技状态：<b>黑瓶时代 - 重工业</b><br><small>目标：100黑瓶</small>";
+    } else if (state.techEras.green.unlocked) {
+        info.innerHTML = "科技状态：<b>绿瓶时代 - 精密电子</b><br><small>目标：100绿瓶</small>";
+    }
+}
+
+function manualMine() {
+    state.stats.manualClicks++;
+    // 提高铁矿产出几率：40%铁矿，其他各12%
+    const rand = Math.random();
+    let res;
+    if (rand < 0.4) {
+        res = '铁矿';
+    } else if (rand < 0.52) {
+        res = '铜矿';
+    } else if (rand < 0.64) {
+        res = '煤矿';
+    } else if (rand < 0.76) {
+        res = '石英矿';
+    } else if (rand < 0.88) {
+        res = '木材';
+    } else {
+        res = '石矿';
+    }
+    state.resources[res]++; 
+    showResourcePopup(res, '+1'); 
+    log(`挖掘: ${res}`);
+}
+
+function showResourcePopup(resource, change) {
+    const popup = document.createElement('div');
+    popup.className = 'resource-popup';
+    popup.innerText = `${resource} ${change}`;
+    popup.style.left = (Math.random() * window.innerWidth * 0.6 + window.innerWidth * 0.2) + 'px';
+    popup.style.top = (Math.random() * window.innerHeight * 0.4 + window.innerHeight * 0.3) + 'px';
+    popup.style.position = 'fixed';
+    popup.style.color = '#3d7a5a';
+    popup.style.fontWeight = 'bold';
+    popup.style.fontSize = '1.2rem';
+    popup.style.pointerEvents = 'none';
+    popup.style.zIndex = '9999';
+    popup.style.animation = 'popupFloat 1s ease-out forwards';
+    document.body.appendChild(popup); 
+    setTimeout(() => popup.remove(), 1000);
+}
+
+function manualCraft(target, req) {
+    for(let r in req) {
+        if((state.resources[r]||0) < req[r]) {
+            log(`材料不足: ${r}`, 'warning');
+            return;
+        }
+    }
+    for(let r in req) state.resources[r] -= req[r];
+    state.resources[target] = (state.resources[target]||0) + 1;
+    showResourcePopup(target, '+1');
+    log(`制作: ${target}`);
+    checkUnlock();
+}
+
+function build(k) {
+    const conf = CONFIG.machines[k], b = state.buildings[k];
+    const mult = Math.pow(1.5, b.count);
+    
+    for(let r in conf.cost) {
+        if((state.resources[r]||0) < Math.floor(conf.cost[r]*mult)) {
+            log(`材料不足: ${r}`, 'warning');
+            return;
+        }
+    }
+    
+    for(let r in conf.cost) state.resources[r] -= Math.floor(conf.cost[r]*mult);
+    
+    // 如果是第一个建筑，需要重新渲染卡片以显示暂停按钮
+    const isFirstBuilding = b.count === 0;
+    b.count++;
+    
+    if (isFirstBuilding) {
+        // 重新渲染该卡片
+        const card = document.getElementById(`card-${k}`);
+        if (card) {
+            const newCard = createMachineCard(k);
+            card.outerHTML = newCard;
+        }
+    }
+    
+    if (conf.type === 'power') log(`建造: ${conf.name} (+${conf.powerGen}W)`);
+    else log(`建造: ${conf.name}`);
+    
+    saveGame();
+}
+
+function toggleMachine(k) {
+    const b = state.buildings[k];
+    b.running = !b.running;
+    const btn = document.getElementById(`btn-control-${k}`);
+    if (b.running) {
+        btn.classList.add('running');
+        btn.innerHTML = '<span>⏸️</span> <span>暂停</span>';
+    } else {
+        btn.classList.remove('running');
+        btn.innerHTML = '<span>▶️</span> <span>继续</span>';
+    }
+}
+
+function renderBase() {
+    const tiers = ['red', 'green', 'black', 'blue', 'pink'];
+    const powerTypes = ['power'];
+    
+    tiers.forEach(tier => {
+        const container = document.getElementById(`${tier}-machines`);
+        if (!container) return;
+        
+        const machines = Object.keys(CONFIG.machines).filter(k => {
+            const m = CONFIG.machines[k];
+            return m.tier === tier && !powerTypes.includes(m.type);
+        });
+        
+        container.innerHTML = machines.map(k => createMachineCard(k)).join('');
+    });
+    
+    // 只渲染电力设施
+    powerTypes.forEach(type => {
+        const container = document.getElementById(`${type}-machines`);
+        if (!container) return;
+        
+        const machines = Object.keys(CONFIG.machines).filter(k => CONFIG.machines[k].type === type);
+        container.innerHTML = machines.map(k => createMachineCard(k)).join('');
+    });
+}
+
+function createMachineCard(k) {
+    const conf = CONFIG.machines[k], b = state.buildings[k];
+    let recipeInfo = '', logisticsInfo = '', controlBtn = '';
+    
+    // 显示建筑的生产信息（发电设施除外）
+    if (conf.type !== 'power') {
+        if (conf.recipe && CONFIG.recipes[conf.recipe]) {
+            // 有配方的组装机/熔炉
+            const r = CONFIG.recipes[conf.recipe];
+            const inputStr = Object.entries(r.input).map(([i, n]) => `${n}${i}`).join(', ');
+            const outputStr = Object.entries(r.output).map(([o, n]) => `${n}${o}`).join(', ');
+            recipeInfo = `<div class="recipe-info">${inputStr} → ${outputStr}</div>`;
+        } else if (conf.output) {
+            // 矿机显示产出
+            recipeInfo = `<div class="recipe-info">产出: ${conf.output}</div>`;
+        } else if (conf.type === 'logistics') {
+            // 物流设施显示属性
+            if (conf.beltCapacity) {
+                recipeInfo = `<div class="recipe-info">📦 容量: ${conf.beltCapacity} 物品/秒</div>`;
+            } else if (conf.inserterSpeed) {
+                recipeInfo = `<div class="recipe-info">🤖 速度: ${conf.inserterSpeed} 物品/秒</div>`;
+            }
+        }
+    }
+    
+    if (conf.logisticsReq && (conf.logisticsReq.belt || conf.logisticsReq.inserter)) {
+        const belt = conf.logisticsReq.belt || 0;
+        const inserter = conf.logisticsReq.inserter || 0;
+        logisticsInfo = `<div class="logistics-info">📦${belt} 🤖${inserter}</div>`;
+    }
+    
+    if (b.count > 0) {
+        const isRunning = b.running !== false;
+        controlBtn = isRunning 
+            ? `<button class="btn-control running" id="btn-control-${k}" onclick="toggleMachine('${k}')"><span>⏸️</span> <span>暂停</span></button>`
+            : `<button class="btn-control" id="btn-control-${k}" onclick="toggleMachine('${k}')"><span>▶️</span> <span>继续</span></button>`;
+    }
+    
+    // 计算并显示建造成本
+    let costText = '';
+    if (conf.cost && Object.keys(conf.cost).length > 0) {
+        const mult = Math.pow(1.5, b.count);
+        const costStr = Object.entries(conf.cost).map(([r, n]) => `${Math.floor(n * mult)}${r}`).join(', ');
+        costText = `<div class="cost" id="cost-${k}">📦 需要: ${costStr}</div>`;
+    } else {
+        costText = `<div class="cost" id="cost-${k}"></div>`;
+    }
+    
+    return `<div class="machine-card" id="card-${k}">
+        <div class="machine-header"><b>${conf.name}</b><span class="count" id="cnt-${k}">0</span></div>
+        ${recipeInfo}${logisticsInfo}
+        ${costText}
+        <div class="machine-controls">
+            <button class="btn-build" onclick="build('${k}')">建造</button>
+            ${controlBtn}
+        </div>
+        <progress id="prog-${k}" value="0" max="100"></progress>
+    </div>`;
+}
+
+function updateUI(gen, cons, powerRatio) {
+    const resList = document.getElementById('resource-list');
+    if (!resList) return;
+    
+    const maxVal = Math.max(...Object.values(state.resources), 100);
+    
+    const categories = {
+        basic: { title: '基础资源', resources: [] },
+        green: { title: '🟢 绿瓶资源', resources: [] },
+        black: { title: '⚫ 黑瓶资源', resources: [] },
+        blue: { title: '🔵 蓝瓶资源', resources: [] },
+        pink: { title: '🌸 粉瓶资源', resources: [] },
+        logistics: { title: '📦 物流设备', resources: [] },
+        liquid: { title: '💧 液体存储', resources: [] },
+        gas: { title: '☁️ 气体存储', resources: [] }
+    };
+    
+    // 基础资源固定顺序
+    const basicResourceOrder = ['铁矿', '铜矿', '煤矿', '石矿', '石英矿', '木材', '铁板', '铜板', '玻璃', '木板', '铁齿轮', '铜线', '基础电路板', '铁管', '红瓶'];
+    
+    // 显示所有已定义的资源，包括数量为0的
+    Object.keys(CONFIG.resourceStyles).forEach(r => {
+        const val = Math.floor(state.resources[r] || 0);
+        const resStyle = CONFIG.resourceStyles[r] || { icon: '📦', color: '#636e72', bgColor: 'rgba(99, 110, 114, 0.15)', category: 'basic' };
+        if (r.includes('传送带') || r.includes('机械臂') || r.includes('过滤器') || r.includes('机器人')) {
+            categories.logistics.resources.push({ name: r, val, style: resStyle });
+        } else if (resStyle.category === 'liquid') {
+            categories.liquid.resources.push({ name: r, val, style: resStyle });
+        } else if (resStyle.category === 'gas') {
+            categories.gas.resources.push({ name: r, val, style: resStyle });
+        } else {
+            categories[resStyle.category || 'basic'].resources.push({ name: r, val, style: resStyle, order: resStyle.order || 999 });
+        }
+    });
+    
+    // 基础资源按固定顺序排序
+    categories.basic.resources.sort((a, b) => {
+        const orderA = basicResourceOrder.indexOf(a.name);
+        const orderB = basicResourceOrder.indexOf(b.name);
+        if (orderA !== -1 && orderB !== -1) return orderA - orderB;
+        if (orderA !== -1) return -1;
+        if (orderB !== -1) return 1;
+        return a.name.localeCompare(b.name);
+    });
+    
+    let html = '';
+    ['basic', 'green', 'black', 'blue', 'pink', 'logistics', 'liquid', 'gas'].forEach(cat => {
+        if (categories[cat].resources.length > 0) {
+            const eraClass = cat === 'basic' ? 'red-era' : cat === 'green' ? 'green-era' : cat === 'black' ? 'black-era' : cat === 'blue' ? 'blue-era' : cat === 'pink' ? 'pink-era' : cat === 'liquid' ? 'blue-era' : cat === 'gas' ? 'green-era' : 'logistics';
+            html += `<div class="res-category"><div class="res-category-title ${eraClass}">${categories[cat].title}</div><div class="res-grid">${categories[cat].resources.map(r => createResourceItem(r.name, r.val, r.style, maxVal)).join('')}</div></div>`;
+        }
+    });
+    resList.innerHTML = html;
+    Object.keys(state.resources).forEach(r => { previousResources[r] = state.resources[r]; });
+    
+    const batteryFill = document.getElementById('battery-fill'), powerText = document.getElementById('power-summary');
+    const batteryPercent = gen > 0 ? Math.min(100, Math.floor((gen / Math.max(cons, 1)) * 100)) : 0;
+    batteryFill.style.width = `${batteryPercent}%`;
+    batteryFill.className = 'battery-fill ' + (powerRatio >= 1 ? 'high' : powerRatio >= 0.5 ? 'medium' : 'low');
+    powerText.innerText = `${Math.floor(cons)}/${Math.floor(gen)}`;
+    
+
+    
+    const et = document.getElementById('eff-tag'); 
+    et.innerText = `${Math.floor(powerRatio * 100)}%`; 
+    et.style.color = powerRatio < 1 ? '#a85a5a' : '#3d7a5a';
+    
+    Object.keys(CONFIG.machines).forEach(k => {
+        const b = state.buildings[k], conf = CONFIG.machines[k];
+        const cntEl = document.getElementById(`cnt-${k}`), progEl = document.getElementById(`prog-${k}`), costEl = document.getElementById(`cost-${k}`);
+        const btnEl = document.getElementById(`btn-control-${k}`);
+        
+        if(cntEl) cntEl.innerText = b.count;
+        if(progEl && conf.recipe) progEl.value = (b.progress/CONFIG.recipes[conf.recipe].time)*100;
+        if(costEl) { 
+            let ctxt = "📦 需要: ", mult = Math.pow(1.5, b.count); 
+            for(let r in conf.cost) ctxt += `${Math.floor(conf.cost[r]*mult)}${r} `; 
+            costEl.innerText = ctxt; 
+        }
+        
+        // 更新暂停按钮状态
+        if (btnEl) {
+            const isRunning = b.running !== false;
+            if (isRunning) {
+                btnEl.classList.add('running');
+                btnEl.innerHTML = '<span>⏸️</span> <span>暂停</span>';
+            } else {
+                btnEl.classList.remove('running');
+                btnEl.innerHTML = '<span>▶️</span> <span>继续</span>';
+            }
+        }
+    });
+}
+
+function createResourceItem(r, val, resStyle, maxVal) {
+    const prevVal = Math.floor(previousResources[r] || 0);
+    const progressPercent = Math.min(100, (val / Math.max(maxVal, 100)) * 100);
+    const changed = val !== prevVal ? 'changed' : '';
+    return `<div class="res-item" style="border-left-color: ${resStyle.color};"><span style="color: ${resStyle.color};">${resStyle.icon} ${r}</span><div class="res-value-container"><div class="res-progress-bar"><div class="res-progress-fill" style="width: ${progressPercent}%; background: linear-gradient(90deg, ${resStyle.color} 0%, ${resStyle.color}dd 100%)"></div></div><b class="res-value ${changed}" style="color: ${resStyle.color}">${val}</b></div></div>`;
+}
+
+function renderAchievements() {
+    const container = document.getElementById('achievement-list');
+    container.innerHTML = CONFIG.achievements.map(a => `<div class="achievement-item ${state.achievements[a.id] ? 'unlocked' : ''}" id="achievement-${a.id}"><div class="achievement-icon">${a.icon}</div><div class="achievement-info"><h4>${a.name}</h4><p>${a.desc}</p></div></div>`).join('');
+}
+
+function checkAchievements() {
+    CONFIG.achievements.forEach(a => {
+        if (!state.achievements[a.id] && a.condition()) {
+            state.achievements[a.id] = true;
+            document.getElementById(`achievement-${a.id}`).classList.add('unlocked');
+            log(`🏆 成就解锁：${a.name}！`, 'success');
+        }
+    });
+}
+
+function renderWonderRequirements() {
+    const container = document.getElementById('wonder-reqs');
+    container.innerHTML = Object.entries(CONFIG.wonderRequirements).map(([res, count]) => `<div class="wonder-req-item">${res}<br>${count}</div>`).join('');
+}
+
+function updateWonderProgress() {
+    let totalProgress = 0, totalItems = 0;
+    Object.entries(CONFIG.wonderRequirements).forEach(([res, required]) => {
+        const current = Math.min(state.resources[res] || 0, required);
+        totalProgress += current / required; 
+        totalItems++;
+    });
+    const overallProgress = (totalProgress / totalItems) * 100; 
+    state.wonderProgress = overallProgress;
+    const progressBar = document.getElementById('wonder-progress');
+    progressBar.style.width = `${overallProgress}%`; 
+    progressBar.innerText = `${Math.floor(overallProgress)}%`;
+}
+
+function buildWonder() {
+    let canBuild = true;
+    Object.entries(CONFIG.wonderRequirements).forEach(([res, required]) => { 
+        if ((state.resources[res] || 0) < required) canBuild = false; 
+    });
+    if (!canBuild) { 
+        log('❌ 资源不足，无法建造奇迹！', 'danger'); 
+        return; 
+    }
+    Object.entries(CONFIG.wonderRequirements).forEach(([res, required]) => { 
+        state.resources[res] -= required; 
+    });
+    log('🎉 恭喜！你已成功建造空间折叠发生器！', 'success');
+    log('🌟 你已成为真正的工业巨头！游戏通关！', 'success');
+    alert('🏆 恭喜通关！\n\n你已成功建造空间折叠发生器，证明了你的工业实力！\n\n你完成了完整的科技树：\n🔴 红瓶 → 🟢 绿瓶 → ⚫ 黑瓶 → 🔵 蓝瓶 → 🌸 粉瓶');
+}
+
+function saveGame() {
+    try { 
+        localStorage.setItem('factory_v5_full_save', JSON.stringify(state)); 
+        log('💾 存档成功'); 
+    }
+    catch(e) { 
+        log('❌ 存档失败'); 
+    }
+}
+
+if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else { 
+    init(); 
+}
+</script>
+<!-- Toast 提示框容器 -->
+<div class="toast-container" id="toast-container"></div>
+</body>
+</html>
